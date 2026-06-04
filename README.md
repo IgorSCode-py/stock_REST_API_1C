@@ -4,16 +4,31 @@
 
 ## Архитектура:
 
-```
-External System
-↓
-GET /hs/stocks
-↓
-HTTP Service
-↓
-Register Query
-↓
-JSON Response
+```mermaid
+flowchart LR
+    Client[External System]
+
+    Client -->|GET /hs/stocks?sku=100001| Auth
+
+    Auth[API Key Check<br/>v2]
+    Auth --> RateLimit
+
+    RateLimit[Rate Limiting<br/>v5]
+    RateLimit --> Service
+
+    Service[HTTP Service]
+    Service --> Query[Register Query]
+    Query --> Register[(Accumulation Register)]
+
+    Register --> Query
+    Query --> Response[JSON Response]
+
+    Response --> Client
+
+    Service --> Log[(Logging<br/>v3)]
+    Service --> Retry[Retry Logic<br/>v4]
+
+    Service -. Future .-> Queue[(Message Queue<br/>v6)]
 ```
 
 ---
